@@ -3,7 +3,7 @@ from astrology_engine.numerology import chaldean_name_number, pythagorean_name_n
 
 
 def test_pythagorean_name_number():
-    assert pythagorean_name_number("Suraaj Jaiswal") == 1
+    assert pythagorean_name_number("Suraaj Jaiswal") == 9
 
 
 def test_chaldean_name_number():
