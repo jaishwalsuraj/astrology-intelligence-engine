@@ -4,19 +4,24 @@ Engineering triage only, not legal advice. Verify the current upstream LICENSE, 
 
 | Project | Role | Findings so far | Decision |
 |---|---|---|---|
-| VedAstro Python | Vedic chart/Panchanga/Dasha API | README describes a Python client for the VedAstro API; not necessarily a self-contained local engine | Optional remote adapter; verify license and API terms |
+| VedAstro Python | Vedic chart/Panchanga/Dasha API | Confirmed: pure API client, every call goes to vedastro.zaishi.net; no local engine | Optional remote adapter; verify API terms |
 | VedAstro MCP Server | MCP interface | README says adapter calls the VedAstro API; free tier documents rate limits | Separate service/process |
-| northtara/jyotishganit | Vedic calculations | README advertises MIT and Skyfield/JPL DE421-backed calculations | First local Vedic candidate, pending LICENSE/dependency audit |
-| jyotisham/jyotisha | Jyotisha tools/data | Large repository; README points to separate docs | Defer pending packaging, license and Python compatibility review |
-| vedika-io/xalen-ephemeris | Ephemeris | README identifies Apache-2.0 and Rust/Python/WASM interfaces | Candidate backend; validate Python API and accuracy fixtures |
-| CNWU16/vedic-astro-skills | Agent workflows | README identifies AGPL-3.0 | Keep isolated from MIT core pending copyleft review |
+| northtara/jyotishganit | Vedic calculations | MIT confirmed (package metadata). Deps: numpy, pandas, skyfield (all permissive). Ayanamsa is True Chitra Paksha. First run downloads DE421 and the Hipparcos catalogue; adapter supplies both offline (skyfield-data + built-in Spica values, flagged in warnings) | **Adopted** as `JyotishganitAdapter`, `vedic` extra, pinned 0.1.7 |
+| jyotisham/jyotisha | Jyotisha tools/data | MIT confirmed. Installs and runs on Python 3.13, but pulls Flask, Discord and Telegram bot libraries | Defer; jyotishganit already covers daily panchanga |
+| vedika-io/xalen-ephemeris | Ephemeris | Apache-2.0 confirmed (optional paid tier only adds warranty/support/NOTICE waiver). Rust workspace builds; `basic_chart` example runs | Candidate backend; validate Python API and accuracy fixtures |
+| CNWU16/vedic-astro-skills | Agent workflows | AGPL-3.0 code, plus a COMMERCIAL_NOTICE: prompt files are personal/non-commercial only without written permission. Depends on PyJHora 4.8.6 (AGPL-3.0). Runs in its own venv | Keep isolated from MIT core; never use in paid services without permission |
 | flatangle/flatlib | Western astrology | Original repo explicitly says deprecated and archived, points to PyAstra | Do not use as production dependency |
 | diliprk/flatlib | Western/sidereal fork | Maintenance and license not verified | Defer |
 
-## Not yet verified
-Kerykeion, Immanuel, teal33t/jyotish-api, evoluteur/motivational-numerology, Swiss Ephemeris, and pyswisseph still need exact upstream LICENSE and dependency checks.
+| astrorigin/pyswisseph + aloistr/swisseph | Swiss Ephemeris | AGPL-3.0 (pyswisseph 2.10.3.2); Swiss Ephemeris is dual AGPL / paid Astrodienst professional license | **Adopted** as optional `SwissEphemerisAdapter` (Lahiri cross-check), `agpl` extra only, never in default install |
+| g-battaglia/kerykeion | Western + sidereal | AGPL-3.0. v6 works in Lahiri mode with nakshatras (`AstrologicalSubjectFactory.from_birth_data`) | Defer; AGPL |
+| theriftlab/immanuel-python | Western | AGPL-3.0. Works | Defer; AGPL |
+| teal33t/jyotish-api | REST service | GPL-3.0. PHP/Symfony + Docker | Defer; separate service if ever used |
+| evoluteur/motivational-numerology | Numerology web page | AGPL-3.0. Pythagorean only | Not needed; own numerology module covers it |
+| naturalstupid/PyJHora | Deep Vedic engine | AGPL-3.0 (4.8.6) | Candidate optional AGPL adapter |
 
-Swiss Ephemeris licensing depends on the selected version and distribution model. Do not add it to the default environment until the applicable license is confirmed.
+## Not yet verified
+Exact transitive dependency licenses for xalen-ephemeris crates and VedAstro API service terms.
 
 ## Integration rules
 1. Keep core dependencies empty.
@@ -29,3 +34,14 @@ Swiss Ephemeris licensing depends on the selected version and distribution model
 
 ## First adapter acceptance gate
 Inspect the exact upstream LICENSE and manifests at a pinned release; install in an isolated environment; add known-chart fixtures; compare against an independent engine; document supported settings and tolerances; expose provenance and warnings on every result.
+
+## Verification log
+
+**2026-12-18.** Reference chart: 2000-01-01 12:00 Asia/Kolkata, New Delhi (28.6139 N, 77.2090 E).
+
+| Engine | Ayanamsa | Lagna | Sun | Moon |
+|---|---|---|---|---|
+| jyotishganit 0.1.7 | True Chitra Paksha 23.8360 | Pisces 13.21 | Sagittarius 16.30, Purva Ashadha 1 | Libra 16.73, Swati 4 |
+| pyswisseph 2.10.3.2 | Lahiri 23.8571 | Pisces 13.19 | Sagittarius 16.28, Purva Ashadha 1 | Libra, Swati |
+
+Agreement within 0.03 deg, matching the ayanamsa difference. Panchanga (jyotishganit): Saturday, Krishna Ekadashi, Swati, yoga Sukarma, karana Bava. These values are the fixtures in `tests/test_models_and_adapters.py`.
