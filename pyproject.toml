@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "astrology-intelligence-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Modular astrology calculation and research platform"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,7 +14,14 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
-vedic = ["jyotishganit==0.1.7", "tzdata>=2024.1"]
+# Vedic charts (MIT). Pinned per docs/INTEGRATIONS.md; verified 2026-12-18.
+# skyfield-data bundles NASA JPL DE421 so the first run needs no download.
+vedic = ["jyotishganit==0.1.7", "skyfield-data==7.0.0", "tzdata>=2024.1"]
+# AGPL-3.0: kept out of the default install (integration rule 6).
+agpl = ["pyswisseph==2.10.3.2"]
+
+[project.scripts]
+astro-engine = "astrology_engine.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
